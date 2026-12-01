@@ -1,0 +1,16 @@
+{
+  "name": "work-order",
+  "description": "Approve a change's whole scope once - what it touches, the commands, outward actions, what still asks - then Claude works through without prompts and reports back. Readable asks: one command per line, its intent above it.",
+  "repository": "https://github.com/adamchrabaszcz/claude-marketplace",
+  "author": {
+    "name": "Adam Chrabąszcz",
+    "email": "adam@chrabaszcz.pl",
+    "url": "https://github.com/adamchrabaszcz"
+  },
+  "keywords": [
+    "permissions",
+    "workflow",
+    "approval",
+    "scope"
+  ]
+}
