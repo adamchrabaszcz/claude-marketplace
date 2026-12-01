@@ -42,12 +42,45 @@ Sets GitHub repositories up and keeps work in them tidy. Language-agnostic; uses
 /plugin install github-steward@adams-claude-marketplace
 ```
 
+### work-order
+
+Approve a change's whole scope once, instead of one prompt per command. Works in any project, with or without GitHub.
+
+- **work-order** skill: at the start of a change, Claude shows a one-screen work order.
+  - It lists what the change touches, the commands (each with what it's for), outward actions, what still asks every time, and what you get back.
+  - Your yes becomes allow rules in the project's `.claude/settings.local.json` (personal, ignored by git), so Claude Code enforces it.
+  - Claude works through, stops and asks once for anything not on the list, and reports back.
+  - The rules it added are recorded in `.claude/work-order.local.json`, so when the change is done, exactly those are removed, even in a later session.
+  - Deploys, secrets, settings, merging and new dependencies always still ask.
+- **Readable asks:** chained commands go one per line, with a `# what it's for` comment above each.
+
+**Switching it on and off:** Claude Code turns plugins on and off per settings file, and the more specific file wins:
+
+| Scope | File |
+| --- | --- |
+| You, in every project | `~/.claude/settings.json` |
+| A project, for everyone working in it | `<project>/.claude/settings.json` |
+| A project, only for you | `<project>/.claude/settings.local.json` |
+
+```json
+{ "enabledPlugins": { "work-order@adams-claude-marketplace": false } }
+```
+
+With the plugin on, it starts by itself when you hand Claude a change. `/work-order` starts it by hand.
+
+**Installation:**
+```
+/plugin marketplace add adamchrabaszcz/claude-marketplace
+/plugin install work-order@adams-claude-marketplace
+```
+
 ## Structure
 
 ```
 claude-marketplace/
 ├── plugins/
 │   ├── github-steward/           # GitHub repo setup and workflow (skills)
+│   ├── work-order/               # Approve a change's scope once (skill)
 │   └── symfony-developer/        # Symfony 7.x development plugin
 │       ├── .claude-plugin/
 │       │   └── plugin.json

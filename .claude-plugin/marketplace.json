@@ -16,6 +16,11 @@
       "name": "github-steward",
       "source": "./plugins/github-steward",
       "description": "Sets GitHub repositories up and keeps work in them tidy: plan first, an issue for every task, one small PR per change, Conventional Commits, checks before every report."
+    },
+    {
+      "name": "work-order",
+      "source": "./plugins/work-order",
+      "description": "Approve a change's whole scope once - what it touches, the commands, outward actions, what still asks - then Claude works through without prompts and reports back. Readable asks: one command per line, its intent above it."
     }
   ]
 }

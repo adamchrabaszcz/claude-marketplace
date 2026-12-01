@@ -15,6 +15,7 @@ Claude Code reads `.claude-plugin/marketplace.json` when someone runs `/plugin m
 | `plugins/github-steward/skills/onboard/` | A skill: starting a repository set up this way, or auditing one |
 | `plugins/github-steward/skills/go-public/` | A skill: taking a private repository public, after scanning everything that becomes visible |
 | `plugins/github-steward/templates/` | The files `onboard` writes into a repository; `README.md` lists the placeholders and pinned versions |
+| `plugins/work-order/skills/work-order/` | A skill: approving a change's scope once, as allow rules in the project's `.claude/settings.local.json`, recorded in `.claude/work-order.local.json` and removed when the change is done |
 | `.github/workflows/` | CI and the Claude review |
 | `docs/` | This file and the decision records |
 
