@@ -55,6 +55,7 @@ Add the work order's commands and paths as allow rules in `.claude/settings.loca
       "Bash(npm run build)",
       "Bash(git add:*)",
       "Bash(git commit:*)",
+      "Bash(git checkout -b feat/billing-rule)",
       "Bash(git push -u origin feat/billing-rule)",
       "Edit(/src/billing/**)",
       "Edit(/docs/**)"
@@ -73,7 +74,17 @@ Add the work order's commands and paths as allow rules in `.claude/settings.loca
   { "task": "#42 billing rule", "date": "2026-03-14", "added": ["Bash(npm run build)", "Edit(/src/billing/**)"] }
   ```
 
-- Check that git ignores both files: `git check-ignore -q .claude/settings.local.json .claude/work-order.local.json`. If it doesn't, say so and ask before changing `.gitignore`.
+- Check that git ignores both files, one at a time (`-q` takes a single path, and a check on several paths passes when any one is ignored):
+
+  ```bash
+  # Is the settings file ignored by git?
+  git check-ignore -q .claude/settings.local.json &&
+
+  # Is the work-order record ignored by git?
+  git check-ignore -q .claude/work-order.local.json
+  ```
+
+  Claude Code ignores only `settings.local.json`, and only when it created that file itself, so the record usually isn't ignored yet. Ask before changing `.gitignore`, proposing one line that covers both: `.claude/*.local.json`.
 - One work order at a time per project: if a record is already there, finish or clean up that one first, and ask.
 
 Then list the rules you added, in one short block, so the user sees exactly what the yes allows. If a listed command still prompts, the rule doesn't match how the command was written. Fix the rule, or approve that prompt; don't rephrase the command to slip past a rule.
