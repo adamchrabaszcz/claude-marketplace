@@ -75,21 +75,21 @@ Do the whole change without asking for anything on the work order. Run the proje
 
 **Something not on the list** (a new directory, a command, an outward action): stop and ask once, in plain words: what, why, and whether to add it to the work order. Don't look for another way to do it.
 
-**Every ask that remains is readable.** Every command on its own line, `cd` included, with a short `# what it's for` comment above each:
+**Every ask that remains is readable.** Every command on its own line, `cd` included, with a short `# what it's for` comment above it and a blank line after it:
 
 ```bash
 # Go to the project
 cd ~/projects/billing &&
+
 # Update main
 git checkout main &&
 git pull &&
+
 # Delete the merged branch
 git branch -d feat/billing-rule
 ```
 
-Steps that belong together (`checkout` and `pull`) can share one comment, still one command per line.
-
-A line ending in `&&`, then a comment line, then the next command works in bash and zsh.
+Steps that belong together (`checkout` and `pull`) can share one comment, still one command per line. A line ending in `&&`, then blank and comment lines, then the next command works in bash and zsh.
 
 ## 4. Report back
 
