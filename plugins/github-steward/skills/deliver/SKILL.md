@@ -51,7 +51,7 @@ If the repository has an automated review (a Claude review workflow, or another 
 - **Bugs** (marked blocking or should fix, and real: the wrong thing touched, broken input, a missed case that matters): fix them in the same PR, each with a test that fails without the fix, and reply to each comment with what changed.
 - **Polish** (nits, "none blocks merging"): don't do them all by default. List them for the user with a recommendation, often "skip"; fix the ones they pick. A pull request that grows with every nit gets harder to review and to keep.
 - Update the PR description when the change grew: with squash merges it becomes the commit message.
-- **Ask for another pass** after pushing fixes for blocking or should-fix findings, when the review also runs on a comment (`AGENTS.md` mentions `@claude review`, or `.github/workflows/claude.yml` exists): once the replies are posted, comment once with `gh pr comment <n> --body "@claude review"`. Not after nits only. Findings on that pass are handled like the first ones, so it never loops on its own.
+- **Ask for another pass** after pushing fixes for blocking or should-fix findings, when the review also runs on a comment (`AGENTS.md` mentions `@claude review`, or `.github/workflows/claude.yml` exists): once the replies are posted, comment once with `gh pr comment <n> --body "@claude review"`. Not after nits only, and only once per pull request: if that pass finds more to fix, fix it, then ask the user before requesting another. Then confirm a run started (`gh run list --workflow claude.yml --limit 1`): the workflow only answers the owner, members and collaborators, so if none did, tell the user instead of waiting.
 
 ## 6. Before reporting back
 
