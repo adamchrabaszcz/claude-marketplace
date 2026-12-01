@@ -41,6 +41,8 @@ You get back: <the result to confirm: a pull request, a report, a screenshot>
 
 If the user changes the list, show the new one. A plain yes approves it as shown.
 
+If another workflow already asks for approval of a plan, put the work order on the same screen as that plan: one yes for both.
+
 ## 2. Turn the yes into allow rules
 
 Add the work order's commands and paths as allow rules in `.claude/settings.local.json` at the project root: it's personal and git-ignored, so the rules never reach other people. Create the file if it's missing, keep everything already in it, and add only what the work order lists:
@@ -54,18 +56,25 @@ Add the work order's commands and paths as allow rules in `.claude/settings.loca
       "Bash(git add:*)",
       "Bash(git commit:*)",
       "Bash(git push -u origin feat/billing-rule)",
-      "Edit(src/billing/**)",
-      "Edit(docs/**)"
+      "Edit(/src/billing/**)",
+      "Edit(/docs/**)"
     ]
   }
 }
 ```
 
 - `Bash(cmd)` allows exactly that command; `Bash(cmd:*)` allows it with any arguments after it. Allow by prefix only when every possible ending is safe: `Bash(git push:*)` would allow a push to `main` too, so name the branch.
-- `Edit(path/**)` allows writing anything under that path, relative to the project root.
+- `Edit(/path/**)` allows writing anything under that path. The leading `/` anchors it to the project root; without it, the path is relative to the current directory and stops matching after a `cd`.
 - Never add rules for what "still asks": secrets, deploys, settings, merging. A `deny` rule always wins over `allow`, so don't try to work around one.
-- Check that git ignores the file: `git check-ignore -q .claude/settings.local.json`. If it doesn't, say so and ask before changing `.gitignore`.
-- Keep the list of rules you added; step 5 removes exactly those.
+- Leave out rules already in the file: they're the user's, and step 5 must never remove them.
+- Record what you added in `.claude/work-order.local.json`, so the clean-up works in a later session:
+
+  ```json
+  { "task": "#42 billing rule", "date": "2026-03-14", "added": ["Bash(npm run build)", "Edit(/src/billing/**)"] }
+  ```
+
+- Check that git ignores both files: `git check-ignore -q .claude/settings.local.json .claude/work-order.local.json`. If it doesn't, say so and ask before changing `.gitignore`.
+- One work order at a time per project: if a record is already there, finish or clean up that one first, and ask.
 
 Then list the rules you added, in one short block, so the user sees exactly what the yes allows. If a listed command still prompts, the rule doesn't match how the command was written. Fix the rule, or approve that prompt; don't rephrase the command to slip past a rule.
 
@@ -102,10 +111,11 @@ One message:
 
 ## 5. When the change is done
 
-When the user says it's merged, accepted or dropped, remove the rules this work order added to `.claude/settings.local.json`, leaving the user's own rules as they were. If the file is then empty, delete it. Nothing carries over to the next change: each change gets its own work order.
+When the user says it's merged, accepted or dropped, read `.claude/work-order.local.json` and remove exactly the rules listed under `added` from `.claude/settings.local.json`, leaving everything else as it was. If the settings file is then empty, delete it. Delete the record. Say which rules you removed. No record: nothing to clean up; don't guess which rules were added. Nothing carries over to the next change: each change gets its own work order.
 
 ## Never
 
 - Add an allow rule the user didn't approve, or one for secrets, deploys, settings or merging.
 - Touch `deny` rules, or the shared `.claude/settings.json`.
+- Remove a rule that isn't in the record's `added` list.
 - Treat a yes for one change as a yes for the next.

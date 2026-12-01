@@ -49,7 +49,7 @@ Approve a change's whole scope once, instead of one prompt per command. Works in
   - It lists what the change touches, the commands (each with what it's for), outward actions, what still asks every time, and what you get back.
   - Your yes becomes allow rules in the project's `.claude/settings.local.json` (personal, ignored by git), so Claude Code enforces it.
   - Claude works through, stops and asks once for anything not on the list, and reports back.
-  - When the change is done, the rules are removed.
+  - The rules it added are recorded in `.claude/work-order.local.json`, so when the change is done, exactly those are removed, even in a later session.
   - Deploys, secrets, settings, merging and new dependencies always still ask.
 - **Readable asks:** chained commands go one per line, with a `# what it's for` comment above each.
 
