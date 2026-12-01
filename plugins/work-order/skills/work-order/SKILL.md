@@ -45,7 +45,7 @@ If another workflow already asks for approval of a plan, put the work order on t
 
 ## 2. Turn the yes into allow rules
 
-Add the work order's commands and paths as allow rules in `.claude/settings.local.json` at the project root: it's personal and git-ignored, so the rules never reach other people. Create the file if it's missing, keep everything already in it, and add only what the work order lists:
+Add the work order's commands and paths as allow rules in `.claude/settings.local.json` at the project root: it's personal, so the rules never reach other people. Git ignores it on its own only when Claude Code itself created it, so check (below). Create the file if it's missing, keep everything already in it, and add only what the work order lists:
 
 ```json
 {
@@ -64,7 +64,7 @@ Add the work order's commands and paths as allow rules in `.claude/settings.loca
 ```
 
 - `Bash(cmd)` allows exactly that command; `Bash(cmd:*)` allows it with any arguments after it. Allow by prefix only when every possible ending is safe: `Bash(git push:*)` would allow a push to `main` too, so name the branch.
-- `Edit(/path/**)` allows writing anything under that path. The leading `/` anchors it to the project root; without it, the path is relative to the current directory and stops matching after a `cd`.
+- `Edit(/path/**)` allows writing anything under that path. In `settings.local.json`, the leading `/` anchors it at the folder the session started in, not at the repository root. Use `/path` when the session started in the project root; otherwise use the absolute form, `//full/path/to/project/src/**`. Without a leading `/`, the path follows the current directory and stops matching after a `cd`.
 - Never add rules for what "still asks": secrets, deploys, settings, merging. A `deny` rule always wins over `allow`, so don't try to work around one.
 - Leave out rules already in the file: they're the user's, and step 5 must never remove them.
 - Record what you added in `.claude/work-order.local.json`, so the clean-up works in a later session:
