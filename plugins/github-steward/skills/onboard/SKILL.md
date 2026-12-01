@@ -144,7 +144,7 @@ One table: each area **in place**, **different on purpose** (with where that's w
 ### 3. Fill what the user picks
 
 - **Settings:** show the commands from step 4 that the gap needs, then run them.
-- **Files:** each gap is an issue and a pull request, as in the `deliver` skill. Start from the template, but fit it to the repository: keep what its existing files say, add what's missing, and fill `{{CODE_RULES}}` and `{{REVIEW_POINTS}}` from its real code. Never replace a file wholesale.
+- **Files:** each gap is an issue and a pull request, as in the `deliver` skill. Start from the template, but fit it to the repository: keep what its existing files say, add what's missing, and fill `{{CODE_RULES}}` and `{{REVIEW_POINTS}}` from its real code. Never replace a file wholesale. New ADRs take the next free number; update the `docs/adr/NNNN` references in AGENTS.md to match.
 - **The Claude review:** the app and the secret are the owner's (step 5).
 
 ## Never
