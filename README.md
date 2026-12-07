@@ -53,6 +53,12 @@ Approve a change's whole scope once, instead of one prompt per command. Works in
   - The rules it added are recorded in `.claude/work-order.local.json`, so when the change is done, exactly those are removed, even in a later session.
   - Deploys, secrets, settings, merging and new dependencies always still ask.
 - **Readable asks:** chained commands go one per line, with a `# what it's for` comment above each.
+- **plan-build** skill: for changes with something to decide, so the questions come before the building, not during it.
+  - A pitfall pass first: everything the change reaches, what must match across parts (units, formats, time zones, contracts), existing data and users, where it runs and how it ships, edges and failures, the project's rules, the tests that prove it and what to check live.
+  - All decisions on one screen with recommendations, the builder's model and why, and the work order: one yes.
+  - A **builder** agent builds from a brief that stands on its own, in its own worktree, on the model the plan picked (Opus for risky or cross-cutting work, Sonnet for contained, fully decided work). It never guesses; anything not in the brief comes back as a question.
+  - Claude reviews the diff against the plan; at most two fix rounds, then what's still open comes back to you. Then the pull request and a short report.
+  - `/plan-build` starts it by hand. Why it works this way: [ADR 0003](docs/adr/0003-plan-build-flow.md).
 
 **Switching it on and off:** Claude Code turns plugins on and off per settings file, and the more specific file wins:
 
@@ -80,7 +86,7 @@ With the plugin on, it starts by itself when you hand Claude a change. `/work-or
 claude-marketplace/
 ├── plugins/
 │   ├── github-steward/           # GitHub repo setup and workflow (skills)
-│   ├── work-order/               # Approve a change's scope once (skill)
+│   ├── work-order/               # Approve a change's scope once; plan-build (skills, builder agent)
 │   └── symfony-developer/        # Symfony 7.x development plugin
 │       ├── .claude-plugin/
 │       │   └── plugin.json
