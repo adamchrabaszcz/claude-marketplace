@@ -11,7 +11,7 @@ The `work-order` skill already turns one yes into the permissions for a change. 
 ## Decision
 A second skill in the `work-order` plugin, `plan-build`, for changes with something to decide:
 
-1. **Plan with a pitfall pass:** every user of a changed value, units and scales, time windows, where the code runs, inputs that can fail, the project's rules, the tests that prove it, what to check live. All decisions in one batch, each with a recommendation.
+1. **Plan with a pitfall pass:** everything the change reaches, what must match across parts (units, formats, time zones, contracts), existing data and the people or services relying on it, where it runs and how it ships, edges and failures, the project's rules, the tests that prove it and what to check live. The list is generic on purpose: the examples that led to it (scales, time spans) are cases of "what must match", not the list itself. All decisions in one batch, each with a recommendation.
 2. **One screen, one yes:** the decisions, the builder's model with its reason, and the work order.
 3. **A `builder` agent** in the plugin builds from a brief that stands on its own, in its own worktree. It never guesses: anything the brief doesn't cover comes back as a question.
 4. **The model is picked per task by the plan**, not fixed: Opus for scoring, safety, refactors across several parts, data traced across layers and open risks; Sonnet for contained work where every decision is taken. The user can change it with the same yes.

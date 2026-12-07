@@ -54,7 +54,7 @@ Approve a change's whole scope once, instead of one prompt per command. Works in
   - Deploys, secrets, settings, merging and new dependencies always still ask.
 - **Readable asks:** chained commands go one per line, with a `# what it's for` comment above each.
 - **plan-build** skill: for changes with something to decide, so the questions come before the building, not during it.
-  - A pitfall pass first: everything that uses a changed value, units and scales, time windows, where the code runs, inputs that can fail, the project's rules, the tests that prove it, what to check live.
+  - A pitfall pass first: everything the change reaches, what must match across parts (units, formats, time zones, contracts), existing data and users, where it runs and how it ships, edges and failures, the project's rules, the tests that prove it and what to check live.
   - All decisions on one screen with recommendations, the builder's model and why, and the work order: one yes.
   - A **builder** agent builds from a brief that stands on its own, in its own worktree, on the model the plan picked (Opus for risky or cross-cutting work, Sonnet for contained, fully decided work). It never guesses; anything not in the brief comes back as a question.
   - Claude reviews the diff against the plan; at most two fix rounds, then what's still open comes back to you. Then the pull request and a short report.
