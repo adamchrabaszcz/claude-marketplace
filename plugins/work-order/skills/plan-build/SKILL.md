@@ -40,20 +40,21 @@ When unsure, pick Opus. Small or mechanical tasks you can do faster yourself tha
 
 Show the plan's decisions, the model with its reason, and the work order together, and wait for one yes. The work order comes from the `work-order` skill: follow it for the screen, the allow rules it adds and their clean-up. Add to the work order:
 
-- the builder's worktree, if it uses one (step 4): its edits must be allowed too;
+- the builder's worktree (step 4): each edit rule with its twin under `.claude/worktrees/*/`, as the `work-order` skill describes;
 - the branch the builder will commit on.
 
 A yes approves the plan with its recommendations, the models and the work order, as shown. If the user changes something, show the new screen. Record the answers in the plan.
 
 ## 4. Build
 
-Start the builder: the `builder` agent of this plugin (agent type `work-order:builder`), with the model the plan picked, and `isolation: "worktree"` so it works in its own copy of the project. If the first edit in the worktree prompts even though the work order allowed it, the allow rules don't reach the worktree: fix the rule if you can see why, otherwise run the builder without a worktree, on the branch in the main checkout.
+Start the builder: the `builder` agent of this plugin (agent type `work-order:builder`), with the model the plan picked, and `isolation: "worktree"` so it works in its own copy of the project, under `.claude/worktrees/`. Claude Code keeps it there: it can't write to the user's checkout, so the user can keep working meanwhile. Its branch lives in the same repository, so the review and the push below run from the main checkout. If an edit in the worktree still prompts, a twin rule is missing or wrong: fix the rule, don't approve around it.
 
 The builder knows nothing of this conversation, so its brief stands on its own:
 
 ```
 Task: <one sentence: what to build and why>
-Branch: <type>/<topic>, from the latest main. Commit there; don't push.
+Branch: <type>/<topic>, from the latest main, created in your worktree.
+  Commit there; don't push.
 Read first: <the project's instruction files, and the files it changes>
 Change:
   <file>: <what changes in which function, class or section>
@@ -65,14 +66,17 @@ Pitfalls found: <what the pitfall pass found: what else reads or writes it,
 Tests: <tests to add or update, and the commands to run>
 Done when: <the checks that must pass>
 Stop and return a question when: anything here is unclear or wrong, a needed
-  change isn't listed, a test fails outside this change, or a command isn't
-  allowed. Don't work around it.
+  change isn't listed, a test fails outside this change, or an edit or command
+  prompts or is refused. Don't work around it: edit files only with the edit
+  and write tools, never with shell scripts.
 Report: what changed, the commands run and their results, anything left open.
 ```
 
 While it works, wait. When it returns a question instead of a result, answer it if the plan already answers it; otherwise it's a decision for the user: ask, then send the answer to the same builder.
 
 ## 5. Review
+
+First, `git status` in the main checkout: the builder works in its worktree, so nothing of it should show here. If something does, say so before reviewing.
 
 Review the builder's work yourself, on the diff against main (`git diff main...<branch>`), not on its report:
 

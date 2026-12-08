@@ -66,6 +66,7 @@ Add the work order's commands and paths as allow rules in `.claude/settings.loca
 
 - `Bash(cmd)` allows exactly that command; `Bash(cmd:*)` allows it with any arguments after it. Allow by prefix only when every possible ending is safe: `Bash(git push:*)` would allow a push to `main` too, so name the branch.
 - `Edit(/path/**)` allows writing anything under that path. In `settings.local.json`, the leading `/` anchors it at the folder the session started in, not at the repository root. Use `/path` when the session started in the project root; otherwise use the absolute form, `//full/path/to/project/src/**`. Without a leading `/`, the path follows the current directory and stops matching after a `cd`.
+- **A subagent in its own worktree** (`isolation: "worktree"`) works in a copy under `.claude/worktrees/<name>/`, with a name only known once it starts. The rules above don't reach that copy, so give each `Edit` rule a twin for it: `Edit(/src/billing/**)` and `Edit(/.claude/worktrees/*/src/billing/**)`. Command rules need no twin: the subagent runs its commands from inside its worktree, written the same way.
 - Never add rules for what "still asks": secrets, deploys, settings, merging. A `deny` rule always wins over `allow`, so don't try to work around one.
 - Leave out rules already in the file: they're the user's, and step 5 must never remove them.
 - Record what you added in `.claude/work-order.local.json`, so the clean-up works in a later session:
@@ -122,7 +123,7 @@ One message:
 
 ## 5. When the change is done
 
-When the user says it's merged, accepted or dropped, read `.claude/work-order.local.json` and remove exactly the rules listed under `added` from `.claude/settings.local.json`, leaving everything else as it was. If the settings file is then empty, delete it. Delete the record. Say which rules you removed. No record: nothing to clean up; don't guess which rules were added. Nothing carries over to the next change: each change gets its own work order.
+When the user says it's merged, accepted or dropped, read `.claude/work-order.local.json` and remove exactly the rules listed under `added` from `.claude/settings.local.json`, leaving everything else as it was. If the settings file is then empty, delete it. If a subagent worked in a worktree, remove that too (`git worktree list` shows it under `.claude/worktrees/`): `git worktree remove .claude/worktrees/<name>`, then delete the `worktree-agent-<id>` branch it started on and the change's branch once merged or dropped (`git branch -D <branch>`). Ask first if the worktree holds anything uncommitted. Delete the record. Say which rules you removed. No record: nothing to clean up; don't guess which rules were added. Nothing carries over to the next change: each change gets its own work order.
 
 ## Never
 
