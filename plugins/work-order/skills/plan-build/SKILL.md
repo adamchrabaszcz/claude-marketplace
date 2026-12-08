@@ -76,7 +76,7 @@ While it works, wait. When it comes back, add its worktree and branches to the w
 
 ## 5. Review
 
-First, `git status` in the main checkout: the builder works in its worktree, so nothing of it should show here. If something does, say so before reviewing.
+First, `git status` in the main checkout: the builder works in its worktree, so nothing outside `.claude/` should show here (the worktree folder and the work-order record may, as untracked files, when the project doesn't ignore `.claude/`). If something else does, say so before reviewing.
 
 Review the builder's work yourself, on the diff against main (`git diff main...<branch>`), not on its report:
 
