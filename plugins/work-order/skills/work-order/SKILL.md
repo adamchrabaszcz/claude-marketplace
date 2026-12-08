@@ -66,12 +66,20 @@ Add the work order's commands and paths as allow rules in `.claude/settings.loca
 
 - `Bash(cmd)` allows exactly that command; `Bash(cmd:*)` allows it with any arguments after it. Allow by prefix only when every possible ending is safe: `Bash(git push:*)` would allow a push to `main` too, so name the branch.
 - `Edit(/path/**)` allows writing anything under that path. In `settings.local.json`, the leading `/` anchors it at the folder the session started in, not at the repository root. Use `/path` when the session started in the project root; otherwise use the absolute form, `//full/path/to/project/src/**`. Without a leading `/`, the path follows the current directory and stops matching after a `cd`.
+- **A subagent in its own worktree** (`isolation: "worktree"`) works in a copy under `.claude/worktrees/<name>/`, with a name only known once it starts. The rules above don't reach that copy, so give each `Edit` rule a twin for it: `Edit(/src/billing/**)` and `Edit(/.claude/worktrees/*/src/billing/**)`. Say so on the work order: the twin covers every worktree under `.claude/worktrees/`, the user's own worktree sessions included, until the clean-up. Command rules need no twin: the subagent runs its commands from inside its worktree, written the same way.
 - Never add rules for what "still asks": secrets, deploys, settings, merging. A `deny` rule always wins over `allow`, so don't try to work around one.
 - Leave out rules already in the file: they're the user's, and step 5 must never remove them.
 - Record what you added in `.claude/work-order.local.json`, so the clean-up works in a later session:
 
   ```json
   { "task": "#42 billing rule", "date": "2026-03-14", "added": ["Bash(npm run build)", "Edit(/src/billing/**)"] }
+  ```
+
+  When a subagent worked in its own worktree, add that worktree and its branches as soon as it reports back (its result names them), so the clean-up removes exactly that one:
+
+  ```json
+  { "task": "#42 billing rule", "date": "2026-03-14", "added": ["..."],
+    "worktree": ".claude/worktrees/agent-a1b2c3", "branches": ["worktree-agent-a1b2c3", "feat/billing-rule"] }
   ```
 
 - Check that git ignores both files, one at a time (`-q` takes a single path, and a check on several paths passes when any one is ignored):
@@ -122,11 +130,11 @@ One message:
 
 ## 5. When the change is done
 
-When the user says it's merged, accepted or dropped, read `.claude/work-order.local.json` and remove exactly the rules listed under `added` from `.claude/settings.local.json`, leaving everything else as it was. If the settings file is then empty, delete it. Delete the record. Say which rules you removed. No record: nothing to clean up; don't guess which rules were added. Nothing carries over to the next change: each change gets its own work order.
+When the user says it's merged, accepted or dropped, read `.claude/work-order.local.json` and remove exactly the rules listed under `added` from `.claude/settings.local.json`, leaving everything else as it was. If the settings file is then empty, delete it. If the record names a `worktree`, remove exactly that one (`git worktree remove <worktree>`), asking first if it holds anything uncommitted; never pick one from `git worktree list`, where other sessions' worktrees live too. Then show the `git branch -D` command for each of the record's `branches` and ask before running them: `-D` deletes commits that may exist nowhere else, and it's still the right flag after a squash merge, where `-d` refuses. Delete the record. Say which rules you removed. No record: nothing to clean up; don't guess which rules were added. Nothing carries over to the next change: each change gets its own work order.
 
 ## Never
 
 - Add an allow rule the user didn't approve, or one for secrets, deploys, settings or merging.
 - Touch `deny` rules, or the shared `.claude/settings.json`.
-- Remove a rule that isn't in the record's `added` list.
+- Remove a rule that isn't in the record's `added` list, or a worktree or branch the record doesn't name.
 - Treat a yes for one change as a yes for the next.
