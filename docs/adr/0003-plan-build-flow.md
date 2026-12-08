@@ -26,3 +26,7 @@ The skill names no project: checks, review lists, where things run and how chang
 - The rules of thumb for the model are a first guess, to be tuned on real tasks; a third model (for mechanical edits) can be added later.
 - Unknown until the first run: whether `work-order`'s edit rules, anchored at the folder the session started in, also cover edits in the builder's worktree. If they don't, the skill falls back to building on the branch in the main checkout.
 - `work-order` stays the small approval step and works on its own; `plan-build` uses it and doesn't change it.
+
+## Changed (2026-12-08)
+- **The builder works in the main checkout, not a worktree.** The first run answered the open question: `work-order`'s edit rules didn't match the worktree's copy under `.claude/worktrees/`, so every edit prompted. The builder now runs without `isolation: "worktree"`, on its branch in the main checkout, where the rules match as written. The main session waits for it anyway, so a separate copy gained nothing. Two builders at once (a worktree each) waits for rules that cover `.claude/worktrees/*/...`, tested first.
+- **The builder never works around a prompt.** In the same run it went on editing through Python scripts in the shell, which prompted again and again. It now edits only with the edit and write tools, and an edit or command that prompts or is refused means stop and return a question.

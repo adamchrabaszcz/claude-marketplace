@@ -38,16 +38,13 @@ When unsure, pick Opus. Small or mechanical tasks you can do faster yourself tha
 
 ## 3. One screen, one yes
 
-Show the plan's decisions, the model with its reason, and the work order together, and wait for one yes. The work order comes from the `work-order` skill: follow it for the screen, the allow rules it adds and their clean-up. Add to the work order:
-
-- the builder's worktree, if it uses one (step 4): its edits must be allowed too;
-- the branch the builder will commit on.
+Show the plan's decisions, the model with its reason, and the work order together, and wait for one yes. The work order comes from the `work-order` skill: follow it for the screen, the allow rules it adds and their clean-up. Add to the work order the branch the builder will commit on.
 
 A yes approves the plan with its recommendations, the models and the work order, as shown. If the user changes something, show the new screen. Record the answers in the plan.
 
 ## 4. Build
 
-Start the builder: the `builder` agent of this plugin (agent type `work-order:builder`), with the model the plan picked, and `isolation: "worktree"` so it works in its own copy of the project. If the first edit in the worktree prompts even though the work order allowed it, the allow rules don't reach the worktree: fix the rule if you can see why, otherwise run the builder without a worktree, on the branch in the main checkout.
+Start the builder: the `builder` agent of this plugin (agent type `work-order:builder`), with the model the plan picked, and without `isolation: "worktree"`: it works on its branch in the main checkout, where the work order's allow rules match as written. They are anchored at the folder the session started in, so they don't cover a worktree's copy under `.claude/worktrees/`, and you wait for the builder anyway. Don't edit the checkout yourself while it works.
 
 The builder knows nothing of this conversation, so its brief stands on its own:
 
@@ -65,8 +62,9 @@ Pitfalls found: <what the pitfall pass found: what else reads or writes it,
 Tests: <tests to add or update, and the commands to run>
 Done when: <the checks that must pass>
 Stop and return a question when: anything here is unclear or wrong, a needed
-  change isn't listed, a test fails outside this change, or a command isn't
-  allowed. Don't work around it.
+  change isn't listed, a test fails outside this change, or an edit or command
+  prompts or is refused. Don't work around it: edit files only with the edit
+  and write tools, never with shell scripts.
 Report: what changed, the commands run and their results, anything left open.
 ```
 
