@@ -75,6 +75,13 @@ Add the work order's commands and paths as allow rules in `.claude/settings.loca
   { "task": "#42 billing rule", "date": "2026-03-14", "added": ["Bash(npm run build)", "Edit(/src/billing/**)"] }
   ```
 
+  When a subagent worked in its own worktree, add that worktree and its branches as soon as it reports back (its result names them), so the clean-up removes exactly that one:
+
+  ```json
+  { "task": "#42 billing rule", "date": "2026-03-14", "added": ["..."],
+    "worktree": ".claude/worktrees/agent-a1b2c3", "branches": ["worktree-agent-a1b2c3", "feat/billing-rule"] }
+  ```
+
 - Check that git ignores both files, one at a time (`-q` takes a single path, and a check on several paths passes when any one is ignored):
 
   ```bash
@@ -123,11 +130,11 @@ One message:
 
 ## 5. When the change is done
 
-When the user says it's merged, accepted or dropped, read `.claude/work-order.local.json` and remove exactly the rules listed under `added` from `.claude/settings.local.json`, leaving everything else as it was. If the settings file is then empty, delete it. If a subagent worked in a worktree, remove that too (`git worktree list` shows it under `.claude/worktrees/`): `git worktree remove .claude/worktrees/<name>`, then delete the `worktree-agent-<id>` branch it started on and the change's branch once merged or dropped (`git branch -D <branch>`). Ask first if the worktree holds anything uncommitted. Delete the record. Say which rules you removed. No record: nothing to clean up; don't guess which rules were added. Nothing carries over to the next change: each change gets its own work order.
+When the user says it's merged, accepted or dropped, read `.claude/work-order.local.json` and remove exactly the rules listed under `added` from `.claude/settings.local.json`, leaving everything else as it was. If the settings file is then empty, delete it. If the record names a `worktree`, remove exactly that one (`git worktree remove <worktree>`), asking first if it holds anything uncommitted; never pick one from `git worktree list`, where other sessions' worktrees live too. Then show the `git branch -D` command for each of the record's `branches` and ask before running them: `-D` deletes commits that may exist nowhere else, and it's still the right flag after a squash merge, where `-d` refuses. Delete the record. Say which rules you removed. No record: nothing to clean up; don't guess which rules were added. Nothing carries over to the next change: each change gets its own work order.
 
 ## Never
 
 - Add an allow rule the user didn't approve, or one for secrets, deploys, settings or merging.
 - Touch `deny` rules, or the shared `.claude/settings.json`.
-- Remove a rule that isn't in the record's `added` list.
+- Remove a rule that isn't in the record's `added` list, or a worktree or branch the record doesn't name.
 - Treat a yes for one change as a yes for the next.

@@ -72,7 +72,7 @@ Stop and return a question when: anything here is unclear or wrong, a needed
 Report: what changed, the commands run and their results, anything left open.
 ```
 
-While it works, wait. When it returns a question instead of a result, answer it if the plan already answers it; otherwise it's a decision for the user: ask, then send the answer to the same builder.
+While it works, wait. When it comes back, add its worktree and branches to the work order's record, as the `work-order` skill describes, so the clean-up removes exactly those. When it returns a question instead of a result, answer it if the plan already answers it; otherwise it's a decision for the user: ask, then send the answer to the same builder.
 
 ## 5. Review
 
