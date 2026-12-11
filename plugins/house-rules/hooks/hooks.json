@@ -1,0 +1,17 @@
+{
+  "description": "Blocks tool calls that break a checkable command rule and tells the agent the fix.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Edit|Write|MultiEdit|NotebookEdit|WebFetch|Grep|Glob",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/house-rules.mjs\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "name": "house-rules",
+  "description": "A PreToolUse hook that blocks tool calls breaking checkable command rules - cd into the folder you're in, unreadable command chains, pipes around npm/git/gh, reading or writing files through the shell, long inline scripts, tools aimed at / or ~, pushing to a merged branch - and tells the agent the fix. Each rule is on by default and switchable; personal blocked hosts and blocked content live in config outside the repository.",
+  "repository": "https://github.com/adamchrabaszcz/claude-marketplace",
+  "author": {
+    "name": "Adam Chrabąszcz",
+    "email": "adam@chrabaszcz.pl",
+    "url": "https://github.com/adamchrabaszcz"
+  },
+  "keywords": [
+    "hooks",
+    "rules",
+    "commands",
+    "guardrails"
+  ]
+}

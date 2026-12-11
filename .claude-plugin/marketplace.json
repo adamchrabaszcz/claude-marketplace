@@ -21,6 +21,11 @@
       "name": "work-order",
       "source": "./plugins/work-order",
       "description": "Approve a change's whole scope once - what it touches, the commands, outward actions, what still asks - then Claude works through without prompts and reports back. Readable asks: one command per line, its intent above it. plan-build: a pitfall pass and all decisions before building, a builder agent on a model picked per task, review and at most two fix rounds."
+    },
+    {
+      "name": "house-rules",
+      "source": "./plugins/house-rules",
+      "description": "A PreToolUse hook that blocks tool calls breaking checkable command rules - cd into the folder you're in, unreadable command chains, pipes around npm/git/gh, reading or writing files through the shell, long inline scripts, tools aimed at / or ~, pushing to a merged branch - and tells the agent the fix. Each rule is on by default and switchable; personal blocked hosts and blocked content live in config outside the repository."
     }
   ]
 }
