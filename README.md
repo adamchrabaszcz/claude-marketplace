@@ -80,6 +80,57 @@ With the plugin on, it starts by itself when you hand Claude a change. `/work-or
 /plugin install work-order@adams-claude-marketplace
 ```
 
+### house-rules
+
+Enforces the command rules that can be checked. A `PreToolUse` hook looks at every Bash, Edit, Write, MultiEdit, NotebookEdit, WebFetch, Grep and Glob call, subagents' included. A call that breaks a rule is blocked and goes back to the agent with what's wrong and the fix, so it corrects itself without asking you.
+
+| Rule | Blocks | Instead |
+| --- | --- | --- |
+| `no-cd-here` | `cd` or `pushd` into the folder you're in, or below it | the command run bare, paths as arguments |
+| `readable-chains` | more than one command without the layout; any `;` | each command on its own line ending with `&&` (or `\|\|`, the last without), a `# what for` comment above each group, a blank line between groups |
+| `no-pipes-around-tools` | a pipe with `npm`, `npx`, `git` or `gh` on either side | the tool's own flags (`--jq`, `-n`, `--format`, `--json`) |
+| `read-with-read` | `cat`, `head`, `tail`, `less`, `more`, `sed -n` on a file (`tail -f` is fine) | the Read tool |
+| `write-with-edit` | `>`, `>>`, `tee`, `sed -i`, `perl -i`, heredocs into a file outside `/dev` and the temp folders | the Edit or Write tool |
+| `short-inline-scripts` | an inline script over 80 characters (`node -e`, `python -c`, `bash -c`, `perl -e`, `ruby -e`, `php -r`) | a script file with a comment saying what it does |
+| `no-root-or-home` | a command, Grep or Glob aimed at `/` or `~` | a project path |
+| `no-push-to-merged` | `git push` of a branch whose pull request is merged and none is open (asks `gh`, only on push) | a new issue and a new branch from main |
+| `blocked-hosts` | a host from your config in a URL, `user@host`, a network command or WebFetch | another source |
+| `blocked-content` | an edit whose new text matches a pattern from your config, in files matching its glob | the change without it |
+
+Every rule is on. A block can't be approved in a prompt: when you want the command anyway, run it yourself with `!` in front, or switch the rule off.
+
+**Config:** personal, never in the repository, both files optional:
+
+| Scope | File |
+| --- | --- |
+| You, in every project | `$CLAUDE_CONFIG_DIR/house-rules.json`, or `~/.claude/house-rules.json` |
+| You, in one project | `<project>/.claude/house-rules.local.json` |
+
+```json
+{
+  "off": ["read-with-read"],
+  "blockedHosts": [".invalid", "example.com"],
+  "blockedContent": [
+    { "glob": "**/*.test.ts", "pattern": "#[0-9a-fA-F]{6}\\b", "reason": "no colour values in tests" }
+  ]
+}
+```
+
+- `off`: rules switched off. The two files add up, so a project can switch rules off but not back on.
+- `blockedHosts`: an entry starting with `.` blocks every host ending with it; any other entry blocks that host and its subdomains.
+- `blockedContent`: a regular expression, the files it applies to (a glob relative to the project) and the reason shown with the block.
+- Claude can't edit these files; the hook blocks that, so they say what you decided.
+
+A broken config file is skipped with a warning, and anything the hook can't parse, or an error of its own, lets the call through. Why it works this way: [ADR 0004](docs/adr/0004-enforce-command-rules-with-hooks.md).
+
+**Needs:** `node` (18 or later) on `PATH`; without it the hook fails and every call goes through. `gh` for `no-push-to-merged`. macOS or Linux.
+
+**Installation:**
+```
+/plugin marketplace add adamchrabaszcz/claude-marketplace
+/plugin install house-rules@adams-claude-marketplace
+```
+
 ## Structure
 
 ```
@@ -87,6 +138,10 @@ claude-marketplace/
 ├── plugins/
 │   ├── github-steward/           # GitHub repo setup and workflow (skills)
 │   ├── work-order/               # Approve a change's scope once; plan-build (skills, builder agent)
+│   ├── house-rules/              # Command rules enforced by a hook
+│   │   ├── hooks/hooks.json
+│   │   ├── scripts/              # The hook in Node, no dependencies
+│   │   └── tests/                # node --test "plugins/house-rules/tests/*.test.mjs"
 │   └── symfony-developer/        # Symfony 7.x development plugin
 │       ├── .claude-plugin/
 │       │   └── plugin.json
