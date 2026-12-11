@@ -1,7 +1,8 @@
 name: test
 
 # Validates the marketplace and every plugin's manifest with Claude Code's own validator, pinned
-# to an exact version (Dependabot doesn't update it; move it when a newer validator matters).
+# to an exact version (Dependabot doesn't update it; move it when a newer validator matters),
+# and runs the house-rules hook's tests.
 on:
   push:
     branches: [main]
@@ -18,6 +19,8 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
+      - name: house-rules tests
+        run: node --test "plugins/house-rules/tests/*.test.mjs"
       - name: Claude Code CLI
         run: npm install --global @anthropic-ai/claude-code@2.1.289
       - name: Validate the marketplace and its plugins
