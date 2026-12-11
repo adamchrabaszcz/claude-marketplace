@@ -67,6 +67,12 @@ const MUST_PASS = [
   'git status',
   'npm run dev &',
   'for f in a b\ndo\n  echo "$f"\ndone',
+  'cut -d / -f1',
+  "cut -d '/' -f2",
+  "awk -F / '{print $1}'",
+  'tr / _',
+  'echo "/"',
+  "printf '%s\\n' /",
 ];
 
 for (const command of MUST_PASS) {

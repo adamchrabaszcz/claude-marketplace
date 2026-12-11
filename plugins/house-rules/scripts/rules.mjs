@@ -25,6 +25,9 @@ const EDIT_TOOLS = new Set(['Edit', 'Write', 'MultiEdit', 'NotebookEdit']);
 const PIPE_TOOLS = new Set(['npm', 'npx', 'git', 'gh']);
 const READERS = new Set(['cat', 'head', 'tail', 'less', 'more']);
 const ROOT_OR_HOME = new Set(['/', '~', '~/', '$HOME', '${HOME}', '$HOME/', '${HOME}/']);
+const SEPARATOR_OPTIONS = new Set(['-d', '-F', '--delimiter', '--field-separator', '-t']);
+// Commands whose arguments are text to print or translate, never a place to look.
+const TEXT_COMMANDS = new Set(['tr', 'echo', 'printf']);
 const WRITE_REDIRECTS = new Set(['>', '>>', '>|', '&>', '&>>', '>&']);
 const INLINE_LIMIT = 80;
 
@@ -374,7 +377,9 @@ function inlineScript(cmd) {
 }
 
 function noRootOrHome(cmd, block) {
-  const hit = cmd.words.find((w) => ROOT_OR_HOME.has(w.value));
+  if (TEXT_COMMANDS.has(cmd.name)) return;
+  // `/` given as a separator (cut -d /, awk -F /, sort -t /) is text, not a place.
+  const hit = cmd.words.find((w, i) => ROOT_OR_HOME.has(w.value) && !SEPARATOR_OPTIONS.has(cmd.words[i - 1]?.value));
   if (!hit) return;
   block(
     'no-root-or-home',
